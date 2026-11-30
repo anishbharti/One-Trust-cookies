@@ -1,1 +1,438 @@
+# OneTrust Cookie Consent Management – Complete Technical Notes
 
+## 1. What is OneTrust?
+
+OneTrust is a Cookie Consent Management Platform (CMP) that helps websites and applications manage cookies and user privacy preferences.
+
+Whenever a user visits a website, different cookies may be used for different purposes, such as:
+
+- **Strictly Necessary Cookies:** Required for basic website functionality, such as authentication and session management.
+- **Performance Cookies:** Used to understand website performance and user interactions.
+- **Functional Cookies:** Used to remember user preferences and improve the user experience.
+- **Targeting / Advertising Cookies:** Used for advertising, marketing, and personalized content.
+
+OneTrust helps websites obtain and manage user consent before using cookies that require consent.
+
+### Real-time example
+
+Imagine a customer opens a Business Banking application.
+
+The application may use:
+- Authentication cookies to maintain the user's login session.
+- Analytics cookies to understand application usage.
+- Functional cookies to remember user preferences.
+- Advertising cookies for marketing-related functionality.
+
+OneTrust displays a cookie consent interface where customers can accept, reject, or customize their cookie preferences.
+
+---
+
+## 2. What is Cookie Consent?
+
+Cookie consent means obtaining a user's permission before storing or accessing cookies that require consent.
+
+For example:
+
+A customer visits a banking website for the first time.
+
+The website displays:
+
+- Accept All
+- Reject All
+- Cookie Settings
+
+If the customer selects Accept All, the consent categories configured for acceptance are enabled.
+
+If the customer selects Reject All, optional cookie categories are disabled, while strictly necessary cookies can remain enabled.
+
+The customer's consent preferences are managed by OneTrust.
+
+**Important:** The exact consent requirements depend on applicable privacy regulations and the website's configuration.
+
+---
+
+## 3. OneTrust JavaScript SDK Integration
+
+OneTrust provides a JavaScript SDK that can be integrated into a website using an HTML script tag.
+
+### Code
+
+```html
+<script
+    src="https://cdn-ukwest.onetrust.com/scripttemplates/otSDKStub.js"
+    type="text/javascript"
+    charset="UTF-8"
+    data-domain-script="90234ad4-53f5-49e4-bcbe-e2125cf82615-test">
+</script>
+
+<script type="text/javascript">
+    function OptanonWrapper() {
+    }
+</script>
+```
+
+Let's understand each attribute.
+
+### 3.1 src
+
+```html
+src="https://cdn-ukwest.onetrust.com/scripttemplates/otSDKStub.js"
+```
+
+- `src` specifies the location of an external JavaScript file.
+- The browser downloads the OneTrust SDK from the OneTrust Content Delivery Network (CDN).
+- The SDK contains the functionality required to initialize and manage cookie consent.
+
+**What is CDN?**
+
+CDN stands for Content Delivery Network.
+
+It is a network of servers that delivers resources such as JavaScript, CSS, and images to users.
+
+Instead of maintaining the OneTrust SDK inside your application's source code, your application loads it from OneTrust's CDN.
+
+### 3.2 type
+
+```html
+type="text/javascript"
+```
+
+- Specifies that the script contains JavaScript.
+- It tells the browser the type of script being loaded.
+
+### 3.3 charset
+
+```html
+charset="UTF-8"
+```
+
+- Specifies UTF-8 character encoding.
+- UTF-8 supports characters from multiple languages and special symbols.
+
+### 3.4 data-domain-script
+
+```html
+data-domain-script="90234ad4-53f5-49e4-bcbe-e2125cf82615-test"
+```
+
+This is one of the most important attributes in OneTrust integration.
+
+- It contains a unique Domain Script ID generated through the OneTrust platform.
+- OneTrust uses this ID to identify the relevant domain configuration.
+- Based on this configuration, OneTrust loads the associated cookie categories, consent settings, and banner configuration.
+
+**Real-time example:**
+
+Suppose your organization maintains different environments:
+
+- DEV
+- SIT
+- UAT
+- PROD
+
+Each environment may have a different OneTrust configuration or Domain Script ID.
+
+The application must load the appropriate ID for its environment.
+
+### 3.5 Closing script tag
+
+```html
+</script>
+```
+
+Closes the HTML script element.
+
+The browser can then continue processing the remaining HTML and JavaScript.
+
+---
+
+## 4. What is OptanonWrapper()?
+
+```javascript
+function OptanonWrapper() {
+}
+```
+
+`OptanonWrapper()` is a JavaScript callback function recognized by OneTrust.
+
+It provides an opportunity for developers to execute their own JavaScript code after the OneTrust SDK initializes.
+
+### First understand what a callback function means.
+
+A callback is a function that is passed to or recognized by another part of a program and executed when a particular event or condition occurs.
+
+In this integration, OneTrust recognizes the function by its specific name and invokes it as part of its initialization lifecycle.
+
+You do not normally need to call it manually.
+
+### Why is it required?
+
+Suppose your application uses:
+
+1. OneTrust for cookie consent management.
+2. Adobe Analytics for tracking application usage.
+3. Other third-party scripts for additional functionality.
+
+Your application may need to check the customer's consent preferences before enabling optional tracking functionality.
+
+`OptanonWrapper()` provides a place to implement this additional logic.
+
+### Understanding each part
+
+```javascript
+function OptanonWrapper() {
+}
+```
+
+| Code | Meaning |
+|---|---|
+| `function` | Defines a JavaScript function. |
+| `OptanonWrapper` | The function name recognized by OneTrust. |
+| `()` | Function parameter section; no parameters are declared here. |
+| `{ }` | Function body where custom JavaScript logic can be written. |
+
+### What happens when it is empty?
+
+```javascript
+function OptanonWrapper() {
+}
+```
+
+An empty function means:
+
+- OneTrust can still load its SDK.
+- OneTrust can still initialize cookie consent functionality.
+- The consent banner can still be displayed.
+- The user can still manage cookie preferences.
+- No additional custom JavaScript logic is executed inside this callback.
+
+**Important:** The callback is not responsible for displaying the consent banner. The OneTrust SDK handles that functionality.
+
+---
+
+## 5. How Does OneTrust Work Internally?
+
+Let's understand the complete execution flow.
+
+### Step 1: User opens the application
+
+A customer opens the Business Banking application in a browser.
+
+The browser starts loading the application's HTML, CSS, and JavaScript resources.
+
+### Step 2: OneTrust SDK is downloaded
+
+The browser encounters the OneTrust script tag.
+
+It downloads:
+
+`https://cdn-ukwest.onetrust.com/scripttemplates/otSDKStub.js`
+
+This SDK provides the functionality needed for cookie consent management.
+
+### Step 3: OneTrust identifies the configuration
+
+OneTrust reads the following attribute:
+
+`data-domain-script="90234ad4-53f5-49e4-bcbe-e2125cf82615-test"`
+
+It uses this identifier to retrieve the appropriate consent configuration.
+
+### Step 4: OneTrust initializes
+
+Initialization means loading and preparing the consent functionality.
+
+During this process, OneTrust prepares the consent interface and related functionality based on the configured domain settings and any existing consent preferences.
+
+### Step 5: Consent banner is displayed
+
+If consent needs to be collected, OneTrust displays the configured cookie consent banner.
+
+The customer can accept, reject, or customize cookie preferences.
+
+### Step 6: OptanonWrapper() is invoked
+
+OneTrust invokes the callback function.
+
+```javascript
+function OptanonWrapper() {
+    console.log("OneTrust initialized");
+}
+```
+
+The custom code inside the function can now execute.
+
+### Step 7: Application respects consent
+
+The application can use OneTrust's consent information to determine whether optional tracking functionality should be enabled.
+
+---
+
+## 6. What Custom Functions Can We Add Inside OptanonWrapper()?
+
+Custom functions are additional JavaScript operations implemented by developers to meet application requirements.
+
+Here are some practical examples.
+
+### Example 1: Log OneTrust initialization
+
+```javascript
+function OptanonWrapper() {
+
+    console.log("OneTrust initialized successfully");
+
+}
+```
+
+**Explanation:**
+
+- OneTrust invokes the callback.
+- The browser prints the message in the developer console.
+- This is useful for debugging and verifying the integration.
+
+### Example 2: Check whether OneTrust is available
+
+```javascript
+function OptanonWrapper() {
+
+    if (window.OneTrust) {
+        console.log("OneTrust is available");
+    }
+
+}
+```
+
+**Explanation:**
+
+- `window.OneTrust` checks whether the OneTrust JavaScript object is available.
+- If available, the application prints a confirmation message.
+
+### Example 3: Check analytics consent
+
+```javascript
+function OptanonWrapper() {
+
+    if (window.OnetrustActiveGroups &&
+        OnetrustActiveGroups.includes("C0002")) {
+
+        console.log("Analytics consent is active");
+
+    } else {
+
+        console.log("Analytics consent is not active");
+
+    }
+
+}
+```
+
+**Explanation:**
+
+- `OnetrustActiveGroups` contains the active consent category identifiers.
+- `includes("C0002")` checks whether category C0002 is active.
+- In many OneTrust configurations, C0002 represents Performance Cookies.
+- If the category is active, the application can perform the corresponding consent-dependent operation.
+
+Note: Category identifiers and their meanings must be verified against your organization's OneTrust configuration.
+
+### Example 4: Load analytics only when consent is available
+
+```javascript
+function OptanonWrapper() {
+
+    if (window.OnetrustActiveGroups &&
+        OnetrustActiveGroups.includes("C0002")) {
+
+        console.log("Loading analytics functionality");
+
+        // Load the approved analytics script here
+
+    }
+
+}
+```
+
+**Real-time scenario:**
+
+Suppose your Business Banking application uses Adobe Analytics.
+
+You should only initialize the relevant optional analytics functionality when the required consent is active.
+
+This is one of the practical uses of OneTrust integration.
+
+Note: Actual script loading, blocking, and consent withdrawal handling must also be configured correctly. Checking a category alone does not automatically enforce consent.
+
+---
+
+## 7. What Are OneTrust Consent Categories?
+
+OneTrust groups cookies into categories.
+
+Common category identifiers include:
+
+| Category ID | Category |
+|---|---|
+| C0001 | Strictly Necessary Cookies |
+| C0002 | Performance Cookies |
+| C0003 | Functional Cookies |
+| C0004 | Targeting Cookies |
+| C0005 | Social Media Cookies |
+
+These are commonly used identifiers, but the actual categories must be verified in the organization's OneTrust configuration.
+
+### Example
+
+Suppose a customer accepts Performance Cookies but rejects Targeting Cookies.
+
+The application should respect these preferences.
+
+- Performance-related functionality can be enabled according to the consent configuration.
+- Targeting-related functionality must remain disabled.
+
+---
+
+## 8. Difference Between OneTrust SDK and OptanonWrapper()
+
+| OneTrust SDK | OptanonWrapper() |
+|---|---|
+| External JavaScript library. | JavaScript callback function. |
+| Loads OneTrust functionality. | Provides a place for custom application logic. |
+| Manages cookie consent functionality. | Allows developers to respond to OneTrust initialization. |
+| Loaded from OneTrust CDN. | Defined inside the application. |
+| Uses the Domain Script ID. | Recognized by its specific function name. |
+
+---
+
+## 9. Important Terms to Remember
+
+**SDK (Software Development Kit):** A collection of software functionality provided by a platform for integration into another application.
+
+**CDN (Content Delivery Network):** A network used to deliver resources such as JavaScript files to browsers.
+
+**Callback Function:** A function that is executed when a particular event or condition occurs.
+
+**Initialization:** The process of loading and preparing a component so that it is ready to work.
+
+**Domain Script ID:** A unique identifier used by OneTrust to load the appropriate consent configuration.
+
+**Consent Management:** The process of obtaining, storing, and managing user cookie preferences.
+
+**Cookie:** A small piece of data stored by a browser to maintain information such as sessions and preferences.
+
+---
+
+## 10. Final Summary
+
+OneTrust is used to manage cookie consent and user privacy preferences in web applications.
+
+The OneTrust SDK is loaded through an external JavaScript file hosted on the OneTrust CDN.
+
+The `data-domain-script` attribute identifies the relevant consent configuration.
+
+After initialization, OneTrust invokes `OptanonWrapper()`, which allows developers to execute additional JavaScript logic.
+
+For example, developers can check consent categories, coordinate analytics initialization, and perform other consent-dependent application operations.
+
+**Key takeaway:**
+
+OneTrust manages cookie consent, while `OptanonWrapper()` provides a way for application developers to execute additional custom logic in response to OneTrust's initialization.
